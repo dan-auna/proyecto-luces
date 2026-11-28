@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0d0b14">
+  <title>Proyecto Luces</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7' fill='%23ff4fa3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="dot" id="statusDot"></span>
+      <div>
+        <h1>Proyecto Luces</h1>
+        <p id="statusText">Sin conectar · modo simulador</p>
+      </div>
+    </div>
+    <button id="connectBtn" class="primary">Conectar</button>
+  </header>
+
+  <p id="unsupported" class="warn hidden">Este navegador no permite Bluetooth. Abre la página en <b>Chrome para Android</b>. Igual puedes diseñar y ver la simulación aquí.</p>
+
+  <main>
+    <section class="stage">
+      <canvas id="curtain" aria-label="Vista previa de la cortina 20x20"></canvas>
+      <div class="playbar">
+        <button id="prevBtn" class="icon" aria-label="Cuadro anterior">⏮</button>
+        <button id="playBtn" class="icon big" aria-label="Reproducir">▶</button>
+        <button id="nextBtn" class="icon" aria-label="Cuadro siguiente">⏭</button>
+        <span id="frameLabel" class="frame-label">1 / 1</span>
+        <label class="chk"><input type="checkbox" id="loopChk" checked> Repetir</label>
+      </div>
+      <div class="row">
+        <label for="speedRange">Velocidad</label>
+        <input type="range" id="speedRange" min="80" max="1500" step="20" value="250">
+        <span id="speedLabel" class="mono">250 ms</span>
+      </div>
+      <p id="fpsLabel" class="hint"></p>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="draw">Dibujar</button>
+      <button class="tab" data-tab="anim">Animaciones</button>
+      <button class="tab" data-tab="images">Imágenes</button>
+      <button class="tab" data-tab="settings">Ajustes</button>
+    </nav>
+
+    <!-- DIBUJAR -->
+    <section class="panel" data-panel="draw">
+      <div class="tools">
+        <button class="tool active" data-tool="pen">✏️ Lápiz</button>
+        <button class="tool" data-tool="erase">🧽 Borrar</button>
+        <button class="tool" data-tool="fill">🪣 Rellenar</button>
+        <button class="tool" data-tool="pick">💧 Gotero</button>
+      </div>
+      <div class="palette" id="palette"></div>
+      <div class="row">
+        <label for="colorInput">Otro color</label>
+        <input type="color" id="colorInput" value="#ff2d6f">
+        <span id="colorPreview" class="swatch-preview"></span>
+      </div>
+      <h3>Cuadros de la animación</h3>
+      <div class="strip" id="strip"></div>
+      <div class="btns">
+        <button id="addFrameBtn">＋ Nuevo</button>
+        <button id="dupFrameBtn">⧉ Duplicar</button>
+        <button id="moveLeftBtn">← Mover</button>
+        <button id="moveRightBtn">Mover →</button>
+        <button id="clearFrameBtn">Limpiar cuadro</button>
+        <button id="delFrameBtn" class="danger">🗑 Eliminar</button>
+      </div>
+      <p class="hint">Toca o arrastra sobre la cortina para pintar. Si está conectada, lo que dibujas aparece en vivo.</p>
+    </section>
+
+    <!-- ANIMACIONES -->
+    <section class="panel hidden" data-panel="anim">
+      <button id="surpriseBtn" class="primary wide">🎂 Sorpresa de cumpleaños (todo junto)</button>
+      <div class="row">
+        <label for="surpriseText">Texto</label>
+        <input type="text" id="surpriseText" maxlength="60" value="¡FELIZ CUMPLEAÑOS MAMÁ!">
+      </div>
+
+      <h3>Texto que se desplaza</h3>
+      <div class="row">
+        <label for="textInput">Texto</label>
+        <input type="text" id="textInput" maxlength="80" value="TE QUIERO MAMÁ ♥">
+      </div>
+      <div class="row">
+        <label for="textColor">Color</label>
+        <input type="color" id="textColor" value="#ff2d6f">
+        <label class="chk"><input type="checkbox" id="textRainbow"> Arcoíris</label>
+        <select id="textSize">
+          <option value="1">Normal</option>
+          <option value="2">Grande</option>
+        </select>
+      </div>
+      <button id="addTextBtn" class="wide">Agregar texto</button>
+
+      <h3>Efectos</h3>
+      <div class="grid2">
+        <button data-effect="cake">🎂 Torta con velas</button>
+        <button data-effect="heart">❤️ Corazón latiendo</button>
+        <button data-effect="fireworks">🎆 Fuegos artificiales</button>
+        <button data-effect="hearts">💕 Lluvia de corazones</button>
+        <button data-effect="confetti">🎉 Confeti</button>
+        <button data-effect="rainbow">🌈 Arcoíris</button>
+      </div>
+      <div class="row">
+        <label for="addMode">Al agregar</label>
+        <select id="addMode">
+          <option value="append">Poner al final</option>
+          <option value="replace">Reemplazar todo</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- IMÁGENES -->
+    <section class="panel hidden" data-panel="images">
+      <p class="hint">Elige una o varias fotos o dibujos: cada una se vuelve un cuadro de 20×20 y juntas forman la animación. Los GIF animados se convierten cuadro por cuadro. Las imágenes no salen de tu teléfono.</p>
+      <input type="file" id="fileInput" accept="image/*" multiple>
+      <div class="row">
+        <label for="fitSelect">Ajuste</label>
+        <select id="fitSelect">
+          <option value="contain">Imagen completa</option>
+          <option value="cover">Llenar la cortina (recorta)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="colorsRange">Colores máx.</label>
+        <input type="range" id="colorsRange" min="2" max="16" value="8">
+        <span id="colorsLabel" class="mono">8</span>
+      </div>
+      <div class="row">
+        <label for="holdRange">Repetir cada foto</label>
+        <input type="range" id="holdRange" min="1" max="12" value="4">
+        <span id="holdLabel" class="mono">4 cuadros</span>
+      </div>
+      <p class="hint">Menos colores = la animación va más fluida en la cortina (cada color es un mensaje Bluetooth). Las fotos con caras se ven mejor como siluetas o dibujos simples con fondo oscuro.</p>
+      <p id="importStatus" class="hint"></p>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="panel hidden" data-panel="settings">
+      <h3>Cortina</h3>
+      <div class="btns">
+        <button id="onBtn">Encender</button>
+        <button id="offBtn">Apagar</button>
+        <button id="resendBtn">Reenviar cuadro</button>
+        <button id="forgetBtn">Olvidar cortina</button>
+      </div>
+      <div class="row">
+        <label for="brightRange">Brillo</label>
+        <input type="range" id="brightRange" min="5" max="100" value="80">
+        <span id="brightLabel" class="mono">80%</span>
+      </div>
+
+      <h3>Calibrar posición</h3>
+      <p class="hint">Toca "Patrón de prueba". En la cortina debe verse: <b class="red">rojo</b> arriba a la izquierda, <b class="green">verde</b> en la fila de arriba y <b class="blue">azul</b> en la columna de la izquierda (mirando de frente). Si no coincide, cambia estas opciones hasta que coincida.</p>
+      <div class="row">
+        <label for="orderSelect">Orden</label>
+        <select id="orderSelect">
+          <option value="rows">Por filas</option>
+          <option value="cols">Por columnas</option>
+        </select>
+      </div>
+      <div class="row wrap">
+        <label class="chk"><input type="checkbox" id="flipXChk"> Espejo horizontal</label>
+        <label class="chk"><input type="checkbox" id="flipYChk"> Espejo vertical</label>
+        <label class="chk"><input type="checkbox" id="serpChk"> Zigzag</label>
+      </div>
+      <div class="btns">
+        <button id="testPatternBtn">Patrón de prueba</button>
+        <button id="testColorsBtn">Prueba de colores</button>
+      </div>
+
+      <h3>Programar inicio</h3>
+      <p class="hint">Deja la cortina conectada y el teléfono con la página abierta y enchufado: a la hora indicada empieza la animación sola (la pantalla se mantiene encendida).</p>
+      <div class="row">
+        <input type="time" id="scheduleTime">
+        <button id="scheduleBtn">Programar</button>
+        <button id="cancelScheduleBtn" class="hidden">Cancelar</button>
+      </div>
+      <p id="scheduleLabel" class="hint"></p>
+
+      <h3>Efectos que trae la cortina (experimental)</h3>
+      <div class="row">
+        <label for="builtinId">N.º efecto</label>
+        <input type="number" id="builtinId" min="1" max="100" value="1">
+        <button id="builtinBtn">Probar</button>
+      </div>
+
+      <h3>Proyecto</h3>
+      <div class="btns">
+        <button id="exportBtn">Exportar archivo</button>
+        <button id="importBtn">Importar archivo</button>
+        <button id="resetBtn" class="danger">Borrar todo</button>
+      </div>
+      <input type="file" id="projectInput" accept="application/json,.json" class="hidden">
+
+      <h3>Registro</h3>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
