@@ -93,6 +93,7 @@
         <label for="textColor">Color</label>
         <input type="color" id="textColor" value="#ff2d6f">
         <label class="chk"><input type="checkbox" id="textRainbow"> Arcoíris</label>
+        <label class="chk"><input type="checkbox" id="textBold" checked> Gruesas</label>
         <select id="textSize">
           <option value="1">Normal</option>
           <option value="2">Grande</option>
@@ -104,10 +105,13 @@
       <div class="grid2">
         <button data-effect="cake">🎂 Torta con velas</button>
         <button data-effect="heart">❤️ Corazón latiendo</button>
+        <button data-effect="heartShow">💗 Corazón que aparece</button>
         <button data-effect="fireworks">🎆 Fuegos artificiales</button>
         <button data-effect="hearts">💕 Lluvia de corazones</button>
         <button data-effect="confetti">🎉 Confeti</button>
         <button data-effect="rainbow">🌈 Arcoíris</button>
+        <button data-effect="fadeIn">🌅 Aparecer este cuadro</button>
+        <button data-effect="breathe">🫧 Respirar este cuadro</button>
       </div>
       <div class="row">
         <label for="addMode">Al agregar</label>
@@ -156,6 +160,25 @@
         <label for="brightRange">Brillo</label>
         <input type="range" id="brightRange" min="5" max="100" value="80">
         <span id="brightLabel" class="mono">80%</span>
+      </div>
+
+      <h3>Altura de la pared</h3>
+      <p class="hint">Si las últimas filas de abajo quedan ocultas (por ejemplo, tocan el piso o un mueble), indica cuántas apagar. Las animaciones nuevas se dibujan solo en las filas que se ven.</p>
+      <div class="row">
+        <label for="hiddenRange">Filas a apagar</label>
+        <input type="range" id="hiddenRange" min="0" max="10" value="0">
+        <span id="hiddenLabel" class="mono">0</span>
+      </div>
+      <p id="hiddenInfo" class="hint"></p>
+
+      <h3>Entrada con efecto de la cortina</h3>
+      <p class="hint">Antes de la animación, la cortina hace uno de sus propios efectos (el n.º 1 sube el brillo de a poco).</p>
+      <div class="row wrap">
+        <label class="chk"><input type="checkbox" id="introChk"> Usar entrada</label>
+        <label for="introId">N.º</label>
+        <input type="number" id="introId" min="1" max="100" value="1">
+        <label for="introSecs">Segundos</label>
+        <input type="number" id="introSecs" min="1" max="60" value="6">
       </div>
 
       <h3>Calibrar posición</h3>
